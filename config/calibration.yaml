@@ -1,0 +1,7 @@
+%YAML:1.0
+
+# Chessboard configuration
+chessboard:
+  corners_x: 9
+  corners_y: 6
+  square_size: 21.0  # millimetres
