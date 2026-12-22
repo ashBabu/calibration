@@ -42,6 +42,27 @@ bool loadCalibrationConfig(
 
         config.board_size = cv::Size(corners_x, corners_y);
         config.square_size = square_size;
+        // Optional: resolution to request in live camera mode
+        config.camera_resolution = cv::Size();
+
+        const cv::FileNode camera = fs["camera"];
+
+        if (!camera.empty())
+        {
+            const cv::FileNode width = camera["width"];
+            const cv::FileNode height = camera["height"];
+
+            if (!width.isInt() || !height.isInt() ||
+                static_cast<int>(width) <= 0 || static_cast<int>(height) <= 0)
+            {
+                std::cerr << "Invalid 'camera' section in YAML: "
+                        << "width and height must be positive integers\n";
+                return false;
+            }
+
+            config.camera_resolution = cv::Size(
+                static_cast<int>(width), static_cast<int>(height));
+        }
 
         return true;
     }
@@ -161,6 +182,7 @@ void processDirectory(
 
 void processCamera(
     int camera_index,
+    const cv::Size& requested_resolution,
     camera_intrinsics::ChessboardDetector& detector,
     const std::vector<cv::Point3f>& object_points,
     std::vector<std::vector<cv::Point3f>>& all_object_points,
@@ -175,6 +197,12 @@ void processCamera(
             std::cerr << "Could not open camera "
                     << camera_index << "\n";
             return;
+        }
+
+        if (!requested_resolution.empty())
+        {
+            cap.set(cv::CAP_PROP_FRAME_WIDTH, requested_resolution.width);
+            cap.set(cv::CAP_PROP_FRAME_HEIGHT, requested_resolution.height);
         }
 
         cv::Mat frame;
@@ -192,6 +220,19 @@ void processCamera(
 
             if (image_size.empty())
             {
+                // V4L2 silently picks another size if the requested one is
+                // not supported, so check what was actually delivered
+                if (!requested_resolution.empty() &&
+                    frame.size() != requested_resolution)
+                {
+                    std::cerr << "Camera does not support "
+                            << requested_resolution.width << " x "
+                            << requested_resolution.height
+                            << ", it delivered "
+                            << frame.cols << " x " << frame.rows << "\n";
+                    break;
+                }
+
                 image_size = frame.size();
             }
 

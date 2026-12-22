@@ -15,6 +15,7 @@ namespace camera_intrinsics{
     struct CalibrationConfig {
         cv::Size board_size;
         float square_size;
+        cv::Size camera_resolution;  // empty = use the camera's default
     };
 
     bool loadCalibrationConfig(
@@ -54,6 +55,7 @@ namespace camera_intrinsics{
 
     void processCamera(
         int camera_index,
+        const cv::Size& requested_resolution,
         camera_intrinsics::ChessboardDetector& detector,
         const std::vector<cv::Point3f>& object_points,
         std::vector<std::vector<cv::Point3f>>& all_object_points,

@@ -5,3 +5,9 @@ chessboard:
   corners_x: 9
   corners_y: 6
   square_size: 21.0  # millimetres
+
+# Resolution requested from the camera in --camera mode.
+# Remove this section to use the camera's default resolution.
+camera:
+  width: 640
+  height: 480

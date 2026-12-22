@@ -170,6 +170,7 @@ int main(int argc, char** argv)
 
         camera_intrinsics::processCamera(
             camera_index,
+            config.camera_resolution,
             detector,
             object_points,
             all_object_points,
