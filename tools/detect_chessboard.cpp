@@ -2,7 +2,7 @@
 #include <calibration/chessboard_detector.hpp>
 #include <opencv2/opencv.hpp>
 
-/* 
+/*
     If a chessboard is shown infront of the camera and this program is run, then
     it will draw and show the detected corners. For a 9 x 6 chessboard, it will
     print "Detected 54 corners"
