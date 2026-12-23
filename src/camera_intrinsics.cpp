@@ -82,7 +82,7 @@ bool calibrateCamera(const std::vector<std::vector<cv::Point3f>>& all_object_poi
 
   fs.release();
 
-  std::cout << "\nCalibration saved to calibration_result.yaml\n";
+  std::cout << "\nCalibration saved to " << result_filename << std::endl;
 
   return true;
 }
@@ -131,16 +131,16 @@ int main(int argc, char** argv)
 
   if (mode == "--images")
   {
-    camera_intrinsics::processDirectory(argv[2], detector, object_points, all_object_points, all_image_points,
-                                        image_size, image_filenames, board_size);
+    detector.processDirectory(argv[2], object_points, all_object_points, all_image_points, image_size, image_filenames,
+                              board_size);
     std::cout << "Image resolution: " << image_size.width << " x " << image_size.height << "\n";
   }
   else if (mode == "--camera")
   {
     const int camera_index = std::stoi(argv[2]);
 
-    camera_intrinsics::processCamera(camera_index, config.camera_resolution, detector, object_points, all_object_points,
-                                     all_image_points, image_size, image_filenames, board_size);
+    detector.processCamera(camera_index, config.camera_resolution, object_points, all_object_points, all_image_points,
+                           image_size, image_filenames, board_size);
     std::cout << "Image resolution: " << image_size.width << " x " << image_size.height << "\n";
   }
   else
