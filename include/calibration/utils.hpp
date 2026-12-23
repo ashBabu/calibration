@@ -10,67 +10,50 @@
 #include <string>
 #include <vector>
 
-namespace camera_intrinsics{
+namespace camera_intrinsics
+{
 
-    struct CalibrationConfig {
-        cv::Size board_size;
-        float square_size;
-        cv::Size camera_resolution;  // empty = use the camera's default
-    };
+struct CalibrationConfig
+{
+  cv::Size board_size;
+  float square_size;
+  cv::Size camera_resolution;  // empty = use the camera's default
+};
 
-    bool loadCalibrationConfig(
-        const std::string& filename,
-        CalibrationConfig& config
-    );
+bool loadCalibrationConfig(const std::string& filename, CalibrationConfig& config);
 
-    // ------------------------------------------------------------
-    // Process one image and collect calibration points
-    // ------------------------------------------------------------
+// ------------------------------------------------------------
+// Process one image and collect calibration points
+// ------------------------------------------------------------
 
-    bool processImage(
-        const cv::Mat& image,
-        camera_intrinsics::ChessboardDetector& detector,
-        const std::vector<cv::Point3f>& object_points,
-        std::vector<std::vector<cv::Point3f>>& all_object_points,
-        std::vector<std::vector<cv::Point2f>>& all_image_points
-    );
+bool processImage(const cv::Mat& image, camera_intrinsics::ChessboardDetector& detector,
+                  const std::vector<cv::Point3f>& object_points,
+                  std::vector<std::vector<cv::Point3f>>& all_object_points,
+                  std::vector<std::vector<cv::Point2f>>& all_image_points);
 
-    // ------------------------------------------------------------
-    // Directory mode
-    // ------------------------------------------------------------
+// ------------------------------------------------------------
+// Directory mode
+// ------------------------------------------------------------
 
-    void processDirectory(
-        const std::string& directory,
-        camera_intrinsics::ChessboardDetector& detector,
-        const std::vector<cv::Point3f>& object_points,
-        std::vector<std::vector<cv::Point3f>>& all_object_points,
-        std::vector<std::vector<cv::Point2f>>& all_image_points, 
-        cv::Size& image_size, 
-        std::vector<std::string>& image_filenames
-    );
+void processDirectory(const std::string& directory, camera_intrinsics::ChessboardDetector& detector,
+                      const std::vector<cv::Point3f>& object_points,
+                      std::vector<std::vector<cv::Point3f>>& all_object_points,
+                      std::vector<std::vector<cv::Point2f>>& all_image_points, cv::Size& image_size,
+                      std::vector<std::string>& image_filenames);
 
-    // ------------------------------------------------------------
-    // Live camera mode
-    // ------------------------------------------------------------
+// ------------------------------------------------------------
+// Live camera mode
+// ------------------------------------------------------------
 
-    void processCamera(
-        int camera_index,
-        const cv::Size& requested_resolution,
-        camera_intrinsics::ChessboardDetector& detector,
-        const std::vector<cv::Point3f>& object_points,
-        std::vector<std::vector<cv::Point3f>>& all_object_points,
-        std::vector<std::vector<cv::Point2f>>& all_image_points,
-        cv::Size& image_size,
-        std::vector<std::string>& image_filenames
-    );
+void processCamera(int camera_index, const cv::Size& requested_resolution,
+                   camera_intrinsics::ChessboardDetector& detector, const std::vector<cv::Point3f>& object_points,
+                   std::vector<std::vector<cv::Point3f>>& all_object_points,
+                   std::vector<std::vector<cv::Point2f>>& all_image_points, cv::Size& image_size,
+                   std::vector<std::string>& image_filenames);
 
-    void getReprojectionError(
-        const std::vector<std::vector<cv::Point3f>>& all_object_points,
-        const std::vector<std::vector<cv::Point2f>>& all_image_points,
-        const std::vector<std::string>& image_filenames,
-        const cv::Mat& camera_matrix,
-        const cv::Mat& distortion_coefficients,
-        const std::vector<cv::Mat>& rvecs,
-        const std::vector<cv::Mat>& tvecs
-    );
-}
+void getReprojectionError(const std::vector<std::vector<cv::Point3f>>& all_object_points,
+                          const std::vector<std::vector<cv::Point2f>>& all_image_points,
+                          const std::vector<std::string>& image_filenames, const cv::Mat& camera_matrix,
+                          const cv::Mat& distortion_coefficients, const std::vector<cv::Mat>& rvecs,
+                          const std::vector<cv::Mat>& tvecs);
+}  // namespace camera_intrinsics
