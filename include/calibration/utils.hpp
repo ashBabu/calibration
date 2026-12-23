@@ -17,6 +17,12 @@ struct CalibrationConfig
   cv::Size camera_resolution;  // empty = use the camera's default
 };
 
+struct CameraIntrinsics
+{
+  cv::Mat camera_matrix;
+  cv::Mat distortion_coefficients;
+};
+
 bool loadYaml(const std::string& filename, cv::FileStorage& yml);
 
 bool loadCalibrationConfig(const cv::FileStorage& fs, CalibrationConfig& config);
@@ -27,6 +33,6 @@ void getReprojectionError(const std::vector<std::vector<cv::Point3f>>& all_objec
                           const cv::Mat& distortion_coefficients, const std::vector<cv::Mat>& rvecs,
                           const std::vector<cv::Mat>& tvecs);
 
-bool loadCameraIntrinsicsFromYaml(cv::FileStorage& fs, cv::Mat& camera_matrix, cv::Mat& distortion_coefficients,
-                                  int& image_width, int& image_height);
+bool loadCameraIntrinsicsFromYaml(cv::FileStorage& fs, CameraIntrinsics& cam_intrinsic, int& image_width,
+                                  int& image_height);
 }  // namespace camera_intrinsics

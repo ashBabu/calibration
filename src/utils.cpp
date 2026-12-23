@@ -103,19 +103,19 @@ void getReprojectionError(const std::vector<std::vector<cv::Point3f>>& all_objec
   std::cout << "\nOverall reprojection RMS: " << overall_error << " pixels\n";
 }
 
-bool loadCameraIntrinsicsFromYaml(cv::FileStorage& fs, cv::Mat& camera_matrix, cv::Mat& distortion_coefficients,
-                                  int& image_width, int& image_height)
+bool loadCameraIntrinsicsFromYaml(cv::FileStorage& fs, CameraIntrinsics& cam_intrinsic, int& image_width,
+                                  int& image_height)
 {
-  fs["camera_matrix"] >> camera_matrix;
-  fs["distortion_coefficients"] >> distortion_coefficients;
+  fs["camera_matrix"] >> cam_intrinsic.camera_matrix;
+  fs["distortion_coefficients"] >> cam_intrinsic.distortion_coefficients;
   fs["image_width"] >> image_width;
   fs["image_height"] >> image_height;
 
   fs.release();
 
-  std::cout << "Camera matrix:\n" << camera_matrix << std::endl;
+  std::cout << "Camera matrix:\n" << cam_intrinsic.camera_matrix << std::endl;
 
-  std::cout << "Distortion coefficients:\n" << distortion_coefficients << std::endl;
+  std::cout << "Distortion coefficients:\n" << cam_intrinsic.distortion_coefficients << std::endl;
 
   std::cout << "Image size: " << image_width << " x " << image_height << std::endl;
   return true;
