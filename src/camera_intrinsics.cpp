@@ -17,7 +17,8 @@
 
 bool calibrateCamera(const std::vector<std::vector<cv::Point3f>>& all_object_points,
                      const std::vector<std::vector<cv::Point2f>>& all_image_points,
-                     std::vector<std::string>& image_filenames, const cv::Size& image_size)
+                     std::vector<std::string>& image_filenames, const cv::Size& image_size,
+                     const std::string& result_filename = "calibration_result.yaml")
 {
   if (all_object_points.size() < 5)
   {
@@ -65,7 +66,7 @@ bool calibrateCamera(const std::vector<std::vector<cv::Point3f>>& all_object_poi
                                           distortion_coefficients, rvecs, tvecs);
 
   // Save calibration results
-  cv::FileStorage fs("calibration_result.yaml", cv::FileStorage::WRITE);
+  cv::FileStorage fs(result_filename, cv::FileStorage::WRITE);
 
   if (!fs.isOpened())
   {
@@ -99,13 +100,20 @@ int main(int argc, char** argv)
 
   camera_intrinsics::CalibrationConfig config;
 
-  if (std::string(argv[3]) != "--config" || !loadCalibrationConfig(argv[4], config))
+  cv::FileStorage fs;
+  if (std::string(argv[3]) != "--config" || !camera_intrinsics::loadYaml(argv[4], fs))
+  {
+    return 1;
+  }
+
+  if (!camera_intrinsics::loadCalibrationConfig(fs, config))
   {
     return 1;
   }
 
   const cv::Size board_size = config.board_size;
   const float square_size = config.square_size;
+  const std::string result_filename = fs["result_filename"];
 
   std::cout << "Chessboard: " << board_size.width << " x " << board_size.height << " internal corners\n";
 
@@ -124,7 +132,7 @@ int main(int argc, char** argv)
   if (mode == "--images")
   {
     camera_intrinsics::processDirectory(argv[2], detector, object_points, all_object_points, all_image_points,
-                                        image_size, image_filenames);
+                                        image_size, image_filenames, board_size);
     std::cout << "Image resolution: " << image_size.width << " x " << image_size.height << "\n";
   }
   else if (mode == "--camera")
@@ -132,7 +140,7 @@ int main(int argc, char** argv)
     const int camera_index = std::stoi(argv[2]);
 
     camera_intrinsics::processCamera(camera_index, config.camera_resolution, detector, object_points, all_object_points,
-                                     all_image_points, image_size, image_filenames);
+                                     all_image_points, image_size, image_filenames, board_size);
     std::cout << "Image resolution: " << image_size.width << " x " << image_size.height << "\n";
   }
   else
@@ -149,7 +157,7 @@ int main(int argc, char** argv)
     return 1;
   }
 
-  calibrateCamera(all_object_points, all_image_points, image_filenames, image_size);
+  calibrateCamera(all_object_points, all_image_points, image_filenames, image_size, result_filename);
 
   return 0;
 }

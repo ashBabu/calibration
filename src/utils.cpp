@@ -2,20 +2,22 @@
 #include <calibration/utils.hpp>
 #include <iomanip>
 #include <sstream>
+#include <string>
 
 namespace camera_intrinsics
 {
 
-bool loadCalibrationConfig(const std::string& filename, CalibrationConfig& config)
+bool loadYaml(const std::string& filename, cv::FileStorage& yml)
 {
-  cv::FileStorage fs(filename, cv::FileStorage::READ);
+  yml.open(filename, cv::FileStorage::READ);
 
-  if (!fs.isOpened())
-  {
-    std::cerr << "Could not open configuration file: " << filename << "\n";
+  if (!yml.isOpened())
     return false;
-  }
+  return true;
+}
 
+bool loadCalibrationConfig(const cv::FileStorage& fs, CalibrationConfig& config)
+{
   const cv::FileNode chessboard = fs["chessboard"];
 
   if (chessboard.empty())
@@ -101,7 +103,8 @@ void processDirectory(const std::string& directory, camera_intrinsics::Chessboar
                       const std::vector<cv::Point3f>& object_points,
                       std::vector<std::vector<cv::Point3f>>& all_object_points,
                       std::vector<std::vector<cv::Point2f>>& all_image_points, cv::Size& image_size,
-                      std::vector<std::string>& image_filenames)
+                      std::vector<std::string>& image_filenames,
+                      const cv::Size& board_size)
 {
   std::vector<cv::String> image_files;
 
@@ -139,7 +142,7 @@ void processDirectory(const std::string& directory, camera_intrinsics::Chessboar
       all_image_points.push_back(corners);
       image_filenames.push_back(filename);
 
-      cv::drawChessboardCorners(image, cv::Size(9, 6), corners, true);
+      cv::drawChessboardCorners(image, board_size, corners, true);
 
       std::cout << "Accepted: " << filename << "\n";
     }
@@ -163,7 +166,8 @@ void processCamera(int camera_index, const cv::Size& requested_resolution,
                    camera_intrinsics::ChessboardDetector& detector, const std::vector<cv::Point3f>& object_points,
                    std::vector<std::vector<cv::Point3f>>& all_object_points,
                    std::vector<std::vector<cv::Point2f>>& all_image_points, cv::Size& image_size,
-                   std::vector<std::string>& image_filenames)
+                   std::vector<std::string>& image_filenames, 
+                   const cv::Size& board_size)
 {
   cv::VideoCapture cap(camera_index, cv::CAP_V4L2);
 
@@ -212,7 +216,7 @@ void processCamera(int camera_index, const cv::Size& requested_resolution,
 
     if (found)
     {
-      cv::drawChessboardCorners(frame, cv::Size(9, 6), corners, true);
+      cv::drawChessboardCorners(frame, board_size, corners, true);
     }
 
     cv::putText(frame, found ? "SPACE: Accept sample and save | ESC: Finish" : "Chessboard not detected | ESC: Finish",
@@ -296,11 +300,11 @@ void getReprojectionError(const std::vector<std::vector<cv::Point3f>>& all_objec
 bool loadCameraIntrinsicsFromYaml(const std::string& filepath, cv::Mat& camera_matrix, cv::Mat& distortion_coefficients,
                                   int& image_width, int& image_height)
 {
-  cv::FileStorage fs(filepath, cv::FileStorage::READ);
+  cv::FileStorage fs;
 
-  if (!fs.isOpened())
+  if (!loadYaml(filepath, fs))
   {
-    std::cerr << "Could not open calibration YAML\n";
+    std::cerr << "Could not open camera intrinsic yaml file: " << filepath << "\n";
     return false;
   }
 

@@ -11,3 +11,5 @@ chessboard:
 camera:
   width: 640
   height: 480
+
+result_filename: "calibration_result_cb70.yml"
