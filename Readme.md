@@ -1,4 +1,4 @@
-Print the [chessboard original](https://github.com/opencv/opencv/blob/4.x/doc/pattern.png) or [same local](pics/pattern.png). This is actually a 9 x 6 square chess board but when printed will have 10 x 7 squares. The reason it is called a 9 x 6 is because it will have an internal grid of 9 x 6 squares as shown in the pic below. This chessboard when printed came out to be 21 mm as the side length
+Print the [chessboard original](https://github.com/opencv/opencv/blob/4.x/doc/pattern.png) or [same local](pics/pattern.png). This is actually a 9 x 6 square chess board but when printed will have 10 x 7 squares. The reason it is called a 9 x 6 is because it will have an internal grid of 9 x 6 squares (count the corners) as shown in the pic below. This chessboard when printed came out to be 21 mm as the side length
 
 <img style="float: left;" title="chessboard" src="pics/chessboard.png" alt="chessboard" width="400" height="400"/>
 

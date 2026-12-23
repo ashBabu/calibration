@@ -73,4 +73,12 @@ namespace camera_intrinsics{
         const std::vector<cv::Mat>& rvecs,
         const std::vector<cv::Mat>& tvecs
     );
+
+    void loadCameraIntrinsicsFromYaml(
+        const std::string& filepath, 
+        cv::Mat& camera_matrix, 
+        cv::Mat& distortion_coefficients,
+        int& image_width,
+        int& image_height
+    );
 }
